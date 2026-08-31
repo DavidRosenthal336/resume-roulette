@@ -39,6 +39,16 @@ persistent storage and nags for a backup.
 note. Keep it in iCloud Drive or Files. **Restore from a backup** reads it back, skipping
 anything already on the device.
 
+## On the home screen
+
+In Safari: share button → **Add to Home Screen**. It launches full-screen with its own
+icon (`icon-180.png`, a six-colour wheel matching the piles) and is labelled *Resumes*.
+
+Standalone mode is why backups go through the share sheet where one is available:
+`<a download>` frequently does nothing in an iOS home-screen app, so `deliverBackup()`
+prefers `navigator.share({files})` — which also drops the file straight into iCloud
+Drive — and falls back to a download link everywhere else.
+
 ## Layout
 
 ```
@@ -48,6 +58,9 @@ public/
   styles.css
   vendor/pdf.min.js   pdf.js 3.11.174, vendored
   vendor/pdf.worker.min.js
+  icon-180/192/512.png
+  manifest.webmanifest
+  robots.txt
 vercel.json           static hosting config, noindex headers
 ```
 

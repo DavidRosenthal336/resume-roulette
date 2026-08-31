@@ -506,6 +506,35 @@
     return new Blob([bytes], { type: type || 'application/pdf' });
   }
 
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    return 'downloaded';
+  }
+
+  // On an iPhone or iPad added to the home screen, a download link often does
+  // nothing at all. The share sheet is the reliable way to get the file out, and
+  // it lands the backup straight in Files or iCloud Drive.
+  function deliverBackup(blob, filename) {
+    var file = null;
+    try { file = new File([blob], filename, { type: 'application/json' }); } catch (e) {}
+    var shareable = file && navigator.share && navigator.canShare &&
+                    navigator.canShare({ files: [file] });
+    if (!shareable) return Promise.resolve(downloadBlob(blob, filename));
+    return navigator.share({ files: [file], title: 'Resume Roulette backup' })
+      .then(function () { return 'shared'; })
+      .catch(function (err) {
+        if (err && err.name === 'AbortError') return 'cancelled';
+        return downloadBlob(blob, filename);
+      });
+  }
+
   function doBackup() {
     if (!state.items.length) {
       dialog('Nothing to back up', '<p>There are no resumes on this device yet.</p>');
@@ -527,23 +556,25 @@
 
     chain.then(function () {
       var blob = new Blob([JSON.stringify(out)], { type: 'application/json' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
       var d = new Date();
       var stamp = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' +
                   String(d.getDate()).padStart(2, '0');
-      a.href = url;
-      a.download = 'resume-roulette-backup-' + stamp + '.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-      localStorage.setItem('rr:lastBackup', String(Date.now()));
+      var filename = 'resume-roulette-backup-' + stamp + '.json';
       busy(false);
-      updateNag();
-      dialog('Backup saved',
-        '<p>A file called <b>' + a.download + '</b> was downloaded. Move it somewhere safe — iCloud Drive, Files, or email it to yourself.</p>' +
-        '<p>If this device is ever wiped or the browser clears its data, “Restore from a backup” brings every resume, pile and note back from that file.</p>');
+      return deliverBackup(blob, filename).then(function (how) {
+        if (how === 'cancelled') { toast('Backup cancelled'); return; }
+        localStorage.setItem('rr:lastBackup', String(Date.now()));
+        updateNag();
+        if (how === 'shared') {
+          dialog('Backup ready to save',
+            '<p>The share sheet has a file called <b>' + filename + '</b>. Choose <b>Save to Files</b> and put it in iCloud Drive \u2014 then it survives even if this device does not.</p>' +
+            '<p>\u201cRestore from a backup\u201d reads that file back: every resume, pile and note returns exactly as it was.</p>');
+        } else {
+          dialog('Backup saved',
+            '<p>A file called <b>' + filename + '</b> was downloaded. Move it somewhere safe \u2014 iCloud Drive, Files, or email it to yourself.</p>' +
+            '<p>If this device is ever wiped or the browser clears its data, \u201cRestore from a backup\u201d brings every resume, pile and note back from that file.</p>');
+        }
+      });
     }).catch(function (err) {
       busy(false);
       console.error(err);
@@ -634,12 +665,13 @@
 
   function showHelp() {
     dialog('How this works',
+      '<p><b>Keep it handy.</b> In Safari, tap the share button and choose <b>Add to Home Screen</b>. It then opens like an app, with its own icon, and the board is exactly where you left it.</p>' +
       '<p><b>Adding.</b> Tap “Add resumes” and pick PDFs from Files, iCloud Drive, or an email attachment you saved. You can add many at once. They land in <b>Unsorted</b>.</p>' +
       '<p><b>Sorting.</b> Tap a card, then tap the pile you want. Swipe sideways to move between piles. On a computer you can also drag a card across.</p>' +
       '<p><b>Renaming and notes.</b> Tap a card and type over the name at the top, or jot anything in the Notes box. Notes show on the card so you see them at a glance.</p>' +
       '<p><b>Undo.</b> After a move or a delete, the black bar at the bottom has an Undo button for a few seconds.</p>' +
       '<p><b>Privacy.</b> Every resume stays on this device, inside this browser. Nothing is uploaded and nobody else can see it — not even from the same link on another device.</p>' +
-      '<p><b>Backups matter.</b> Because nothing is on a server, clearing the browser’s data would erase everything. iPhones and iPads also clear unused websites after a few weeks. Use <b>Save a backup file</b> every so often, and keep that file in iCloud Drive.</p>');
+      '<p><b>Backups matter.</b> Because nothing is on a server, clearing the browser’s data would erase everything, and iPhones and iPads clear unused websites after a few weeks. Every so often use <b>Save a backup file</b>, then <b>Save to Files</b> into iCloud Drive. Restoring from it brings back every resume, pile and note.</p>');
   }
 
   // --------------------------------------------------------------- wire-up ---
