@@ -1,0 +1,9 @@
+{
+  "name": "resume-roulette",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A private, on-device sorter for shidduch resumes.",
+  "scripts": {
+    "start": "npx --yes serve public"
+  }
+}

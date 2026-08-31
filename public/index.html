@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Resume Roulette">
+<meta name="theme-color" content="#fdf6ec">
+<meta name="robots" content="noindex, nofollow">
+<title>Resume Roulette</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-wheel" aria-hidden="true">🎡</span>
+    <h1>Resume Roulette</h1>
+  </div>
+  <div class="topbar-actions">
+    <button id="addBtn" class="btn btn-primary">＋ <span class="lbl-long">Add resumes</span><span class="lbl-short">Add</span></button>
+    <button id="menuBtn" class="btn btn-icon" aria-label="Menu" aria-haspopup="true">⋯</button>
+  </div>
+</header>
+
+<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden>
+<input type="file" id="restoreInput" accept="application/json,.json" hidden>
+
+<nav class="lane-tabs" id="laneTabs" aria-label="Jump to pile"></nav>
+
+<div id="backupNag" class="nag" hidden>
+  <span id="backupNagText"></span>
+  <button class="nag-btn" id="nagBackupBtn">Back up now</button>
+  <button class="nag-x" id="nagDismissBtn" aria-label="Dismiss">✕</button>
+</div>
+
+<main id="board" class="board"></main>
+
+<div id="empty" class="empty" hidden>
+  <div class="empty-wheel">🎡</div>
+  <h2>No resumes yet</h2>
+  <p>Tap <strong>Add resumes</strong> to bring in PDFs from your Files, Mail attachments, or iCloud Drive. Everything stays on this device.</p>
+  <button class="btn btn-primary btn-lg" id="emptyAddBtn">＋ Add resumes</button>
+</div>
+
+<!-- Card detail sheet -->
+<div id="sheetScrim" class="scrim" hidden></div>
+<section id="sheet" class="sheet" hidden aria-modal="true" role="dialog" aria-label="Resume options">
+  <div class="sheet-grab" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <input id="sheetName" class="sheet-name" type="text" autocomplete="off" spellcheck="false" aria-label="Name">
+    <button id="sheetClose" class="btn btn-icon" aria-label="Close">✕</button>
+  </div>
+  <p class="sheet-sub" id="sheetSub"></p>
+
+  <button id="openPdfBtn" class="btn btn-wide">📄 Open resume</button>
+
+  <label class="notes-label" for="sheetNotes">Notes</label>
+  <textarea id="sheetNotes" class="notes" rows="3" placeholder="Ask the Steins… father learns in Lakewood… waiting on a photo…"></textarea>
+
+  <p class="sheet-label">Move to pile</p>
+  <div id="pileButtons" class="pile-buttons"></div>
+
+  <button id="deleteBtn" class="btn btn-danger btn-wide">🗑 Delete this resume</button>
+</section>
+
+<!-- PDF viewer -->
+<section id="viewer" class="viewer" hidden aria-modal="true" role="dialog" aria-label="Resume viewer">
+  <header class="viewer-bar">
+    <button id="viewerClose" class="btn btn-icon" aria-label="Close viewer">✕</button>
+    <span id="viewerTitle" class="viewer-title"></span>
+    <span id="viewerPages" class="viewer-pages"></span>
+  </header>
+  <div id="viewerPane" class="viewer-pane"></div>
+</section>
+
+<!-- Menu -->
+<div id="menuScrim" class="scrim" hidden></div>
+<section id="menu" class="menu" hidden role="dialog" aria-label="Menu">
+  <button class="menu-item" id="backupBtn">💾 Save a backup file</button>
+  <button class="menu-item" id="restoreBtn">📥 Restore from a backup</button>
+  <button class="menu-item" id="statsBtn">📊 What's in each pile</button>
+  <button class="menu-item" id="helpBtn">❓ How this works</button>
+</section>
+
+<div id="toast" class="toast" hidden>
+  <span id="toastText"></span>
+  <button id="undoBtn" class="toast-undo">Undo</button>
+</div>
+
+<div id="dialogScrim" class="scrim" hidden></div>
+<section id="dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+  <h2 id="dialogTitle"></h2>
+  <div id="dialogBody"></div>
+  <div class="dialog-actions" id="dialogActions"></div>
+</section>
+
+<div id="busy" class="busy" hidden><div class="spinner" aria-hidden="true"></div><span id="busyText">Working…</span></div>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
